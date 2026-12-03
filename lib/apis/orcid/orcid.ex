@@ -30,11 +30,11 @@ defmodule Bonfire.OpenScience.ORCID do
     Regex.match?(~r/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/, orcid)
   end
 
-  defp is_orcid_work_url?(url) when is_binary(url) do
+  def is_orcid_work_url?(url) when is_binary(url) do
     String.contains?(url, "orcid.org/") and String.contains?(url, "/work/")
   end
 
-  defp is_orcid_work_url?(_), do: false
+  def is_orcid_work_url?(_), do: false
 
   @doc """
   Extracts ORCID ID from a path or URL.

@@ -14,10 +14,21 @@ defmodule Bonfire.OpenScience.OpenAlex.DataLive do
     case Bonfire.OpenScience.ORCID.user_orcid_id(user) do
       {:ok, orcid_id} ->
         debug(orcid_id, "Fetching OpenAlex data for ORCID")
-        open_alex_data = Client.fetch_topics(orcid_id)
+
+        open_alex_data =
+          case Bonfire.OpenScience.Publications.get_author_info(user) do
+            {:ok, data} -> data
+            _ -> nil
+          end
+
         debug(open_alex_data, "OpenAlex data for main widget")
 
-        works_by_type = Client.fetch_works_by_type(orcid_id)
+        works_by_type =
+          case Client.fetch_works_by_type(orcid_id) do
+            {:ok, works} -> works
+            _ -> []
+          end
+
         debug(works_by_type, "Works by type from OpenAlex")
 
         {:ok,

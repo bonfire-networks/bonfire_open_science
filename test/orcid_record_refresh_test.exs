@@ -37,6 +37,32 @@ defmodule Bonfire.OpenScience.OrcidRecordRefreshTest do
     assert refreshed.metadata["orcid"]["person"]
   end
 
+  test "fetch_url_metadata/2 returns for an ORCID work URL and for a DOI URL" do
+    mock(fn
+      %{method: :get, url: "https://pub.orcid.org/" <> _} ->
+        %Tesla.Env{
+          status: 200,
+          headers: [{"content-type", "application/json"}],
+          body:
+            Jason.encode!(%{
+              "type" => "journal-article",
+              "title" => %{"title" => %{"value" => "A work"}}
+            })
+        }
+
+      _ ->
+        %Tesla.Env{status: 404, headers: [], body: ""}
+    end)
+
+    assert {:ok, %{"orcid" => %{"type" => "journal-article"}}} =
+             Bonfire.OpenScience.fetch_url_metadata(
+               "https://orcid.org/0000-0002-1825-0097/work/12345",
+               []
+             )
+
+    assert Bonfire.OpenScience.fetch_url_metadata("https://doi.org/10.1234/example", []) != nil
+  end
+
   test "another user can refresh the record of a shared ORCID media", %{media: media} do
     other = fake_user!()
 
