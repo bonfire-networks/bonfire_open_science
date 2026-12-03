@@ -9,7 +9,6 @@ defmodule Bonfire.OpenScience.APIs do
   alias Unfurl.Fetcher
   alias Bonfire.OpenScience
   alias Bonfire.OpenScience.ORCID
-  alias Bonfire.OpenScience.DOI
 
   def maybe_fetch(url, opts \\ []) do
     if is_pub_id_or_uri_match?(url), do: fetch(url, opts)

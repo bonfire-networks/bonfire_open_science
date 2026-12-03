@@ -197,7 +197,7 @@ defmodule Bonfire.OpenScience.Zenodo.MetadataHelpers do
       end)
 
     # Merge participants into zenodo_creators, updating or adding as needed
-    {merged, updated_keys} =
+    {merged, _updated_keys} =
       Enum.reduce(participants, {zenodo_creators, seen_keys}, fn participant, {acc, seen} ->
         orcid = participant["orcid"]
         id = participant["id"]

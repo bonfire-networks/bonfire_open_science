@@ -3,7 +3,7 @@ defmodule Bonfire.OpenScience.OpenAlex.PreviewLive do
 
   prop open_alex_data, :map, default: nil
 
-  def update(assigns, socket) do
+  def update(_assigns, socket) do
     {:ok, socket}
   end
 

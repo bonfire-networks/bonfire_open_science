@@ -179,7 +179,7 @@ defmodule Bonfire.OpenScience.Zenodo do
         access_token,
         api_type \\ :zenodo,
         filename \\ nil,
-        opts \\ []
+        _opts \\ []
       ) do
     with {:ok, {final_filename, file_data}} <- prepare_upload_data(file_input, filename) do
       case api_type do
@@ -278,7 +278,7 @@ defmodule Bonfire.OpenScience.Zenodo do
   ## Returns
   {:ok, published_record} on success, {:error, reason} on failure
   """
-  def publish_deposit(deposit_id, access_token, api_type, opts \\ []) do
+  def publish_deposit(deposit_id, access_token, api_type, _opts \\ []) do
     url = build_url(:publish, access_token, api_type, %{id: deposit_id})
 
     with {:ok, %{body: body, status: status}} when status in 200..299 <-
@@ -292,7 +292,7 @@ defmodule Bonfire.OpenScience.Zenodo do
            ) do
       {:ok, body}
     else
-      {:ok, %{status: status, body: %{"message" => message, "errors" => errors} = body}} ->
+      {:ok, %{status: _status, body: %{"message" => message, "errors" => errors} = body}} ->
         error(body, "Publish request failed: #{message} #{zenodo_error_to_message(errors)}")
 
       {:ok, %{status: status, body: body}} ->
@@ -315,7 +315,7 @@ defmodule Bonfire.OpenScience.Zenodo do
   ## Returns
   {:ok, deposit} on success, {:error, reason} on failure
   """
-  def get_deposit(deposit_id, access_token, api_type \\ :zenodo, opts \\ []) do
+  def get_deposit(deposit_id, access_token, api_type \\ :zenodo, _opts \\ []) do
     url = build_url(:deposit, access_token, api_type)
 
     with {:ok, %{body: body, status: status}} when status in 200..299 <-
@@ -356,7 +356,7 @@ defmodule Bonfire.OpenScience.Zenodo do
         metadata,
         access_token,
         api_type \\ :zenodo,
-        opts \\ []
+        _opts \\ []
       ) do
     url = build_url(:update_deposit, access_token, api_type, %{id: deposit_id})
 
@@ -397,7 +397,7 @@ defmodule Bonfire.OpenScience.Zenodo do
   ## Returns
   {:ok, new_deposit} on success, {:error, reason} on failure
   """
-  def create_new_version(deposit_id, access_token, api_type \\ :zenodo, opts \\ []) do
+  def create_new_version(deposit_id, access_token, api_type \\ :zenodo, _opts \\ []) do
     url = build_url(:new_version, access_token, api_type, %{id: deposit_id})
 
     with {:ok, %{body: body, status: status}} when status in 200..299 <-
@@ -495,7 +495,7 @@ defmodule Bonfire.OpenScience.Zenodo do
     Bonfire.Common.Config.get([:bonfire_open_science, :publisher_name], "Open Science Network")
   end
 
-  defp build_url(path_type, access_token, api_type, params \\ %{}) do
+  defp build_url(path_type, _access_token, api_type, params \\ %{}) do
     case {api_type, path_type} do
       {:zenodo, :deposit} ->
         "#{zenodo_base_url()}/deposit/depositions"
@@ -572,7 +572,7 @@ defmodule Bonfire.OpenScience.Zenodo do
   defp normalize_file_list(files) do
     Enum.map(files || [], fn
       nil -> nil
-      {filename, nil} -> nil
+      {_filename, nil} -> nil
       {filename, file_input} -> {filename, file_input}
       file_input -> {nil, file_input}
     end)
@@ -877,7 +877,7 @@ defmodule Bonfire.OpenScience.Zenodo do
                access_token,
                api_type
              ) do
-          {:ok, result} ->
+          {:ok, _result} ->
             {:ok, "metadata updated directly"}
 
           {:error, reason} ->

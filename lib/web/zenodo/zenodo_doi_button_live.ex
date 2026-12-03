@@ -1,6 +1,5 @@
 defmodule Bonfire.OpenScience.ZenodoDoiButtonLive do
   use Bonfire.UI.Common.Web, :stateless_component
-  import Bonfire.Common
 
   prop object, :map, required: true
   prop media, :any, default: nil

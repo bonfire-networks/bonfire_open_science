@@ -1,11 +1,9 @@
 defmodule Bonfire.OpenScience.Web.OrcidLinkLive do
   use Bonfire.UI.Common.Web, :surface_live_view
 
-  alias Bonfire.OpenScience.DOI
   alias Bonfire.OpenScience.ORCID
   alias Bonfire.OpenScience.Zenodo
   alias Bonfire.OpenScience.Zenodo.MetadataHelpers
-  alias Bonfire.Social.Objects
   alias Req
 
   on_mount {LivePlugs, [Bonfire.UI.Me.LivePlugs.LoadCurrentUser]}
@@ -51,7 +49,7 @@ defmodule Bonfire.OpenScience.Web.OrcidLinkLive do
          valid: !current_user_id || current_user_id == user_id
        )}
     else
-      {:error, e} ->
+      {:error, _e} ->
         {:noreply,
          socket
          |> assign_error(

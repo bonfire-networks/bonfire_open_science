@@ -5,7 +5,6 @@ defmodule Bonfire.OpenScience.ORCID do
 
   use Bonfire.Common.Utils
   alias Bonfire.OpenScience
-  alias Bonfire.OpenScience.DOI
   alias Bonfire.Common.Config
 
   # ORCID format: 0000-0000-0000-0000 (4 groups of 4 digits/X separated by hyphens)
@@ -235,7 +234,7 @@ defmodule Bonfire.OpenScience.ORCID do
   #   end)
   # end
 
-  def fetch_orcid_record(user, orcid_user_media, opts \\ []) do
+  def fetch_orcid_record(user, orcid_user_media, _opts \\ []) do
     with {:ok, %{"person" => _} = fresh_data} <-
            fetch_orcid_data(orcid_user_media, "record") |> debug("reccord"),
          existing_data = e(orcid_user_media, :metadata, "orcid", nil),
@@ -312,7 +311,7 @@ defmodule Bonfire.OpenScience.ORCID do
         case aliases_module.all_subjects_by_object(media) |> debug() do
           # TODO: put each scientist in the Oban queue to be fetched one by one in separate jobs
           [%{} = user] -> fetch_orcid_latest(user, media, opts)
-          other -> warn(media, "Could not find a user linked this ORCID via an Alias")
+          _other -> warn(media, "Could not find a user linked this ORCID via an Alias")
         end
       end)
     end

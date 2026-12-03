@@ -1,8 +1,6 @@
 defmodule Bonfire.OpenScience.OpenAlex.DataLive do
   use Bonfire.UI.Common.Web, :stateful_component
-  alias Bonfire.OpenScience.APIs
   alias Bonfire.OpenScience.OpenAlex.Client
-  alias Bonfire.OpenScience
 
   prop user, :map, required: true
   prop open_alex_data, :map, default: nil

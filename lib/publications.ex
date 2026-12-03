@@ -7,7 +7,6 @@ defmodule Bonfire.OpenScience.Publications do
   use Bonfire.Common.Utils
   alias Bonfire.OpenScience.OpenAlex.Client
   alias Bonfire.OpenScience.ORCID
-  alias Bonfire.OpenScience
   alias Bonfire.Common.Cache
   use Bonfire.Common.Settings
 

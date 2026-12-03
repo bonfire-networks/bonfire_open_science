@@ -3,7 +3,6 @@ defmodule Bonfire.OpenScience do
 
   use Bonfire.Common.Config
   alias Bonfire.Common.Utils
-  alias Bonfire.OpenScience.ORCID
   use Bonfire.Common.E
   import Untangle
 

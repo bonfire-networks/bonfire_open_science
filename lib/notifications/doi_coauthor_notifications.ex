@@ -9,7 +9,6 @@ defmodule Bonfire.OpenScience.DOICoauthorNotifications do
 
   use Bonfire.Common.Utils
   alias Bonfire.Messages
-  alias Bonfire.Social.Threads
 
   @doc """
   Sends DM notifications to thread participants without ORCID after DOI publication.
