@@ -84,15 +84,18 @@ defmodule Bonfire.OpenScience.DOICoauthorNotifications do
 
     debug("Sending DM notification to #{id(recipient)} about DOI: #{doi}")
 
-    case Messages.send(
-           sender,
-           %{
-             post_content: %{
-               html_body: message_content
-             }
-           },
-           [id(recipient)]
-         ) do
+    messages_module = maybe_module(Messages)
+
+    case (messages_module &&
+            messages_module.send(
+              sender,
+              %{
+                post_content: %{
+                  html_body: message_content
+                }
+              },
+              [id(recipient)]
+            )) || {:error, :not_found} do
       {:ok, _message} ->
         {:ok, debug("Successfully sent DOI notification DM to #{id(recipient)}")}
 

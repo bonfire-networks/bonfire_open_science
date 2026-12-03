@@ -240,8 +240,9 @@ defmodule Bonfire.OpenScience.ORCID do
            fetch_orcid_data(orcid_user_media, "record") |> debug("reccord"),
          existing_data = e(orcid_user_media, :metadata, "orcid", nil),
          # fresh_data is fetched from ORCID (not user input), so refreshing a Media shared by canonical URL is not a user write
+         media_module when not is_nil(media_module) <- maybe_module(Bonfire.Files.Media),
          {:ok, orcid_user_media} <-
-           Bonfire.Files.Media.update(
+           media_module.update(
              user,
              orcid_user_media,
              %{
@@ -302,9 +303,13 @@ defmodule Bonfire.OpenScience.ORCID do
   end
 
   def fetch_orcid_for_all_known_scientists(opts \\ []) do
-    with {:ok, medias} <- Bonfire.Files.Media.many(media_type: "orcid") |> debug() do
+    aliases_module = maybe_module(Bonfire.Social.Graph.Aliases)
+
+    with media_module when not is_nil(media_module) <- maybe_module(Bonfire.Files.Media),
+         aliases_module when not is_nil(aliases_module) <- aliases_module,
+         {:ok, medias} <- media_module.many(media_type: "orcid") |> debug() do
       Enum.map(medias, fn media ->
-        case Bonfire.Social.Graph.Aliases.all_subjects_by_object(media) |> debug() do
+        case aliases_module.all_subjects_by_object(media) |> debug() do
           # TODO: put each scientist in the Oban queue to be fetched one by one in separate jobs
           [%{} = user] -> fetch_orcid_latest(user, media, opts)
           other -> warn(media, "Could not find a user linked this ORCID via an Alias")

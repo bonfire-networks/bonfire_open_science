@@ -29,7 +29,16 @@ defmodule Bonfire.OpenScience do
   def pub_id_matcher(type), do: pub_id_and_uri_matchers()[type]
 
   def maybe_fetch_and_save_work(user, url, extra_data \\ %{}, opts \\ []) do
-    Bonfire.Files.Media.maybe_fetch_and_save(
+    media_module = Bonfire.Common.Extend.maybe_module(Bonfire.Files.Media)
+    objects_module = Bonfire.Common.Extend.maybe_module(Bonfire.Social.Objects)
+
+    if media_module,
+      do: do_maybe_fetch_and_save_work(media_module, objects_module, user, url, extra_data, opts),
+      else: {:error, :not_found}
+  end
+
+  defp do_maybe_fetch_and_save_work(media_module, objects_module, user, url, extra_data, opts) do
+    media_module.maybe_fetch_and_save(
       user,
       url,
       opts
@@ -41,14 +50,15 @@ defmodule Bonfire.OpenScience do
         fetch_fn: fn url, opts -> fetch_url_metadata(url, opts) end,
         id: Bonfire.Common.DatesTimes.generate_ulid_if_past(opts[:date_created]),
         post_create_fn: fn current_user, media, opts ->
-          Bonfire.Social.Objects.publish(
-            current_user,
-            :create,
-            media,
-            #  TODO: use a more specific boundary
-            [boundary: "public"],
-            __MODULE__
-          )
+          objects_module &&
+            objects_module.publish(
+              current_user,
+              :create,
+              media,
+              #  TODO: use a more specific boundary
+              [boundary: "public"],
+              __MODULE__
+            )
         end,
         extra: extra_data
       )
@@ -62,7 +72,16 @@ defmodule Bonfire.OpenScience do
         object,
         opts \\ []
       ) do
-    Bonfire.Files.Media.maybe_save(
+    media_module = Bonfire.Common.Extend.maybe_module(Bonfire.Files.Media)
+    files_module = Bonfire.Common.Extend.maybe_module(Bonfire.Files)
+
+    if media_module,
+      do: do_save_as_attached_media(media_module, files_module, user, url, meta, object, opts),
+      else: {:error, :not_found}
+  end
+
+  defp do_save_as_attached_media(media_module, files_module, user, url, meta, object, opts) do
+    media_module.maybe_save(
       user,
       url,
       meta,
@@ -74,7 +93,7 @@ defmodule Bonfire.OpenScience do
       |> Keyword.merge(
         id: Bonfire.Common.DatesTimes.generate_ulid_if_past(opts[:date_created]),
         post_create_fn: fn current_user, media, opts ->
-          Bonfire.Files.attach_media(current_user, media, object)
+          files_module && files_module.attach_media(current_user, media, object)
         end
         # extra: extra_data
       )

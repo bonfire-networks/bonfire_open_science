@@ -40,8 +40,9 @@ defmodule Bonfire.OpenScience.Web.OrcidLinkLive do
         loading: true
       )
 
-    with %Phoenix.LiveView.Socket{} = socket <-
-           Bonfire.Social.Objects.LiveHandler.load_object_assigns(socket) do
+    with live_handler when not is_nil(live_handler) <-
+           maybe_module(Bonfire.Social.Objects.LiveHandler),
+         %Phoenix.LiveView.Socket{} = socket <- live_handler.load_object_assigns(socket) do
       # Use DOI from params directly - no need to extract from object
       {:noreply,
        socket
@@ -74,12 +75,14 @@ defmodule Bonfire.OpenScience.Web.OrcidLinkLive do
     # the ORCID is only ever set on the signed-in user's own creator entry
     current_user = current_user_required!(socket)
 
+    objects_module = maybe_module(Bonfire.Social.Objects)
+
     case ORCID.validate(orcid_id) do
       {:ok, validated_orcid} ->
         object =
           e(assigns(socket), :object, nil) ||
-            (params["object_id"] &&
-               Bonfire.Social.Objects.read(params["object_id"],
+            (params["object_id"] && objects_module &&
+               objects_module.read(params["object_id"],
                  current_user: current_user,
                  preload: [:with_media, :with_creator]
                )

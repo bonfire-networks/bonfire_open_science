@@ -70,9 +70,10 @@ defmodule Bonfire.OpenScience.ZenodoMetadataFormLive do
       id(object)
 
     replies_opts = replies_opts()
+    threads_module = maybe_module(Bonfire.Social.Threads)
 
     replies =
-      case Bonfire.Social.Threads.list_replies(thread_id, replies_opts) do
+      case threads_module && threads_module.list_replies(thread_id, replies_opts) do
         %{edges: replies} when replies != [] ->
           replies
 
@@ -235,9 +236,10 @@ defmodule Bonfire.OpenScience.ZenodoMetadataFormLive do
         object = socket.assigns.object
         thread_id = id(object)
         replies_opts = replies_opts()
+        threads_module = maybe_module(Bonfire.Social.Threads)
 
         replies =
-          case Bonfire.Social.Threads.list_replies(thread_id, replies_opts) do
+          case threads_module && threads_module.list_replies(thread_id, replies_opts) do
             %{edges: replies} when replies != [] ->
               replies
 
@@ -298,11 +300,14 @@ defmodule Bonfire.OpenScience.ZenodoMetadataFormLive do
 
     if thread_id do
       # Get thread participants using Bonfire.Social.Threads
+      threads_module = maybe_module(Bonfire.Social.Threads)
+
       case participants ||
-             Bonfire.Social.Threads.list_participants(object, thread_id,
-               current_user: current_user,
-               limit: 20
-             ) do
+             (threads_module &&
+                threads_module.list_participants(object, thread_id,
+                  current_user: current_user,
+                  limit: 20
+                )) do
         participants when is_list(participants) ->
           participants
           |> Enum.reject(fn p ->
@@ -631,7 +636,9 @@ defmodule Bonfire.OpenScience.ZenodoMetadataFormLive do
         media when not is_nil(media) ->
           existing_metadata = e(media, :metadata, %{})
           merged_metadata = Map.merge(existing_metadata, full_metadata)
-          Bonfire.Files.Media.update(current_user, media, %{metadata: merged_metadata})
+
+          if media_module = maybe_module(Bonfire.Files.Media),
+            do: media_module.update(current_user, media, %{metadata: merged_metadata})
 
           # unreachable: `deposit_creator?` already refuses a nil media, so there is no record to create here
           # nil ->
@@ -653,6 +660,7 @@ defmodule Bonfire.OpenScience.ZenodoMetadataFormLive do
 
   defp create_zenodo_new_version(socket, metadata, creators) do
     current_user = current_user(socket)
+    export_controller = maybe_module(Bonfire.UI.Social.ExportController)
     zenodo_info = socket.assigns.zenodo_info
 
     if is_nil(zenodo_info) || is_nil(zenodo_info[:deposit_id]) do
@@ -710,9 +718,10 @@ defmodule Bonfire.OpenScience.ZenodoMetadataFormLive do
                if(include_comments,
                  do:
                    {"replies.json",
-                    Bonfire.UI.Social.ExportController.create_json_stream(nil, "thread",
-                      replies: socket.assigns.reply_ids || []
-                    )}
+                    export_controller &&
+                      export_controller.create_json_stream(nil, "thread",
+                        replies: socket.assigns.reply_ids || []
+                      )}
                )
              ]
              |> Enum.reject(&is_nil/1),
@@ -796,6 +805,7 @@ defmodule Bonfire.OpenScience.ZenodoMetadataFormLive do
 
   defp submit_to_zenodo(socket, metadata, creators) do
     current_user = current_user(socket)
+    export_controller = maybe_module(Bonfire.UI.Social.ExportController)
     api_type = socket.assigns.api_type
     include_comments = socket.assigns.include_comments
 
@@ -842,9 +852,10 @@ defmodule Bonfire.OpenScience.ZenodoMetadataFormLive do
                if(include_comments,
                  do:
                    {"replies.json",
-                    Bonfire.UI.Social.ExportController.create_json_stream(nil, "thread",
-                      replies: socket.assigns.reply_ids || []
-                    )}
+                    export_controller &&
+                      export_controller.create_json_stream(nil, "thread",
+                        replies: socket.assigns.reply_ids || []
+                      )}
                )
              ],
              auto_publish: true

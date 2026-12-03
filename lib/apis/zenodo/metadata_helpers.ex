@@ -119,7 +119,9 @@ defmodule Bonfire.OpenScience.Zenodo.MetadataHelpers do
   # Find the original publisher who has Zenodo credentials
   def find_original_publisher_token(object) do
     # The publisher is typically the creator of the post
-    publisher = Bonfire.Social.Objects.object_creator(object)
+    publisher =
+      if objects_module = Bonfire.Common.Extend.maybe_module(Bonfire.Social.Objects),
+        do: objects_module.object_creator(object)
 
     case publisher do
       %{} = user ->
@@ -151,7 +153,9 @@ defmodule Bonfire.OpenScience.Zenodo.MetadataHelpers do
   # def ensure_correct_doi_format(metadata, _), do: metadata
 
   def prepare_record_json(object) do
-    with {:ok, json} <- Bonfire.UI.Social.ExportController.object_json(object) do
+    with export_controller when not is_nil(export_controller) <-
+           Bonfire.Common.Extend.maybe_module(Bonfire.UI.Social.ExportController),
+         {:ok, json} <- export_controller.object_json(object) do
       json
       |> stream_into()
     else
