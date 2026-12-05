@@ -98,7 +98,9 @@ defmodule Bonfire.OpenScience.RecentPublicationLive do
 
   defp extract_source_from_doi(_), do: nil
 
-  def truncate_title(title, max_length \\ 80) when is_binary(title) do
+  def truncate_title(title, max_length \\ 80)
+
+  def truncate_title(title, max_length) when is_binary(title) do
     if String.length(title) > max_length do
       String.slice(title, 0, max_length) <> "..."
     else

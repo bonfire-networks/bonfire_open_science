@@ -16,6 +16,9 @@ defmodule Bonfire.OpenScience.Crossref do
           _ ->
             nil
         end)
+      else
+        # no links listed: without this, the `with` returns `data` itself, which skips the fallback below
+        _ -> nil
       end || {:ok, %{crossref: data}}
     end
   end

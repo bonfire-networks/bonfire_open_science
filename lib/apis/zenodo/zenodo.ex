@@ -547,7 +547,7 @@ defmodule Bonfire.OpenScience.Zenodo do
     System.get_env("INVENIO_RDM_API_URL")
   end
 
-  defp upload_files(bucket_url_or_record_id, files, access_token, api_type, opts \\ []) do
+  defp upload_files(bucket_url_or_record_id, files, access_token, api_type, opts) do
     files
     |> normalize_file_list()
     |> Enum.reduce_while({:ok, []}, fn {filename, file_input}, {:ok, acc} ->

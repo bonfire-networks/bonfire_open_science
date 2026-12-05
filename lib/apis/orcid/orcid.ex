@@ -133,7 +133,7 @@ defmodule Bonfire.OpenScience.ORCID do
     System.get_env("ORCID_WITH_MEMBER_API") == "yes"
   end
 
-  defp fetch_orcid_data(metadata, type \\ "record")
+  # defp fetch_orcid_data(metadata, type)
 
   defp fetch_orcid_data(%{"sub" => orcid_id, "access_token" => access_token}, type) do
     with {:ok, %{body: body}} <-

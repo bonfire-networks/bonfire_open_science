@@ -63,7 +63,7 @@ defmodule Bonfire.OpenScience.Zenodo.MetadataHelpers do
   """
   def is_empty_subject?(subject) when is_map(subject) do
     case subject do
-      %{} ->
+      %{} when map_size(subject) == 0 ->
         true
 
       %{"subjects" => subjects} when subjects in [nil, "", []] ->

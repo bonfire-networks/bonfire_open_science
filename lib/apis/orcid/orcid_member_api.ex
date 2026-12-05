@@ -145,7 +145,9 @@ defmodule Bonfire.OpenScience.ORCID.MemberAPI do
   Simple function to add a published DOI to ORCID with rich metadata.
   This is the main function that gets called after Zenodo publishing.
   """
-  def maybe_add_to_orcid(user, doi, metadata, creators \\ []) when is_map(metadata) do
+  def maybe_add_to_orcid(user, doi, metadata, creators \\ [])
+
+  def maybe_add_to_orcid(user, doi, metadata, creators) when is_map(metadata) do
     debug({doi, metadata, creators}, "ORCID publishing attempt with data")
 
     case add_doi_to_orcid(user, doi, metadata, creators) do

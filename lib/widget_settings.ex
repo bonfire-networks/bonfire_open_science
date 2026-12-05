@@ -37,10 +37,15 @@ defmodule Bonfire.OpenScience.WidgetSettings do
 
         # Force to boolean
         case result do
-          true -> true
-          false -> false
-          nil -> false
-          _ -> false
+          true ->
+            true
+
+          false ->
+            false
+
+            # TODO: `module_enabled?/2` only returns a boolean, so `true` and `false` above cover everything
+            # nil -> false
+            # _ -> false
         end
       rescue
         e ->

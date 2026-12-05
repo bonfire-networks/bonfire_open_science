@@ -31,7 +31,10 @@ defmodule Bonfire.OpenScience.DOICoauthorNotifications do
       filter_participants_without_orcid(creators, id(current_user))
 
     if recipients_without_orcid != [] do
-      debug(length(recipients_without_orcid), "Found participants without ORCID to notify")
+      debug(
+        fn -> length(recipients_without_orcid) end,
+        "Found participants without ORCID to notify"
+      )
 
       # Send DM to each participant
       Enum.map(recipients_without_orcid, fn recipient ->
@@ -43,13 +46,11 @@ defmodule Bonfire.OpenScience.DOICoauthorNotifications do
     end
   end
 
-  @doc """
-  Filters thread participants to only include those without ORCID IDs.
-
-  Excludes:
-  - The current user (publisher)
-  - Participants who already have ORCID listed in creators
-  """
+  # Filters thread participants to only include those without ORCID IDs.
+  #
+  # Excludes:
+  # - The current user (publisher)
+  # - Participants who already have ORCID listed in creators
   defp filter_participants_without_orcid(creators, current_user_id) do
     creators
     |> Enum.reject(fn c ->
@@ -57,9 +58,7 @@ defmodule Bonfire.OpenScience.DOICoauthorNotifications do
     end)
   end
 
-  @doc """
-  Sends a DM to a participant requesting their ORCID ID.
-  """
+  # Sends a DM to a participant requesting their ORCID ID.
   defp send_doi_notification_dm(sender, recipient, post, doi, title) do
     title = title || e(post, :post_content, :name, nil) || "Untitled"
 

@@ -169,7 +169,7 @@ defmodule Bonfire.OpenScience.Web.OrcidLinkLive do
     current_creators = e(deposit_info, "metadata", "creators", [])
 
     debug(
-      {user_id, length(current_creators)},
+      fn -> {user_id, length(current_creators)} end,
       "Looking for user_id in creators list"
     )
 
