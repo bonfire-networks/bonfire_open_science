@@ -17,8 +17,6 @@ defmodule Bonfire.OpenScience.ChannelCase do
 
   use ExUnit.CaseTemplate
 
-  import Bonfire.OpenScience
-
   using do
     quote do
       # Import conveniences for testing with channels
